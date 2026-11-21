@@ -8,7 +8,8 @@ require_once __DIR__ . '/../security/AuditLog.php';
 
 /**
  * Reservation deposit policy (shown to customers in the booking Terms, the
- * booking confirmation, and the cancel dialog): deposits are NON-REFUNDABLE.
+ * booking confirmation, and the cancel dialog): a deposit is REFUNDED when
+ * the customer cancels, and kept when they don't show up.
  *
  * Exception: when the SALON cancels (e.g. the stylist is absent), staff
  * must choose (admin and cashier, staffCancelError()/closeByStaff()): refund
@@ -21,8 +22,9 @@ require_once __DIR__ . '/../security/AuditLog.php';
  *   - Need a different time? Reschedule instead (backend/shared/config/booking/Reschedule.php):
  *     the booking keeps its deposit. Customers can do it online up to
  *     FREE_CANCEL_HOURS before the appointment; the salon can anytime.
- *   - Cancelling (by the customer or the salon) or a no-show keeps the
- *     deposit -> payment_status 'Forfeited'. Even then, the cancelled
+ *   - A customer cancellation (online or at the counter) refunds the
+ *     deposit -> payment_status 'Refund Due' (an admin returns it).
+ *   - A no-show keeps the deposit -> payment_status 'Forfeited'. Even then, the cancelled
  *     booking can still be rescheduled later, which reinstates it with the
  *     deposit carried over -- so the money is never simply lost.
  *
@@ -52,8 +54,8 @@ final class CancellationPolicy
     public static function summary(): string
     {
         $hours = self::FREE_CANCEL_HOURS;
-        return "Deposit policy: deposits are non-refundable, but they carry over if you reschedule at least {$hours} hours before, or through the branch. "
-            . "If you cancel or miss your appointment, you can still reschedule later using the deposit. "
+        return "Deposit policy: if you cancel your booking, your deposit is refunded in full. It also carries over if you reschedule at least {$hours} hours before, or through the branch. "
+            . "If you miss your appointment (no-show), the deposit is kept, but you can still reschedule later using it. "
             . "If the salon has to cancel your booking (for example, your stylist is absent), we will either refund your deposit in full or reschedule your booking with the deposit carried over.";
     }
 
@@ -116,9 +118,12 @@ final class CancellationPolicy
             AuditLog::record($pdo, 'booking/salon_cancel', 'Cancelled by the salon (deposit refunded)', $reference, $reason);
             return;
         }
-        // The customer asked at the counter: the non-refundable rule applies (apply() sends the deposit notice).
-        CustomerNotifier::notify($pdo, $customerId, 'CANCELLED', "Your appointment {$reference} was cancelled as you requested. Note: {$reason}.", $reference);
-        self::apply($pdo, $appointment, self::BY_CUSTOMER);
+        // The customer asked at the counter: their deposit is refunded like an online cancellation.
+        $refundNote = self::apply($pdo, $appointment, self::BY_CUSTOMER);
+        CustomerNotifier::notify($pdo, $customerId, 'CANCELLED', "Your appointment {$reference} was cancelled as you requested. Note: {$reason}."
+            . ($refundNote !== '' ? "
+
+{$refundNote}" : ''), $reference);
         AuditLog::record($pdo, 'booking/customer_cancel', 'Cancelled at the customer\'s request', $reference, $reason);
     }
 
@@ -138,13 +143,13 @@ final class CancellationPolicy
 
     /**
      * The payment status a cancellation would produce, or null when the
-     * deposit isn't affected. Deposits are non-refundable, except when the
-     * salon cancels and the admin chose a refund.
+     * deposit isn't affected. A customer cancellation (or a salon one where
+     * the admin chose a refund) refunds it; a no-show keeps it.
      */
     public static function outcome(PDO $pdo, array $appointment, string $trigger): ?string
     {
         if (!self::holdsDeposit($appointment)) return null;
-        return $trigger === self::SALON_REFUND ? 'Refund Due' : 'Forfeited';
+        return in_array($trigger, [self::SALON_REFUND, self::BY_CUSTOMER], true) ? 'Refund Due' : 'Forfeited';
     }
 
     /** No automatic lateness/no-show threshold: absence is a staff decision. */

@@ -231,7 +231,7 @@ function renderAppointments() {
   renderPager(pages);
 }
 
-/* Cancelled, but the salon kept the (non-refundable) deposit -- the booking
+/* Cancelled, but the salon still holds the deposit -- the booking
    can be rescheduled to use it. Mirrors Reschedule::isReinstatable(). */
 function hasKeptDeposit(b) {
   return b.status === 'Cancelled' && ['Forfeited', 'Refund Due'].includes(b.paymentStatus) && Number(b.depositAmount) > 0;
@@ -303,7 +303,7 @@ function showDetails(ref) {
         <p>${b.depositAmount ? CashierApp.formatCurrency(b.depositAmount) : ''} by ${cellOrDash(PortalPresentation.methodLabel(b.depositMethod || b.paymentMethod)) || 'unknown method'}</p>
         ${b.depositReference ? `<p>Reference no. <span class="font-mono font-bold">${cellOrDash(b.depositReference)}</span></p>` : ''}
       </div>` : ''}
-      ${hasKeptDeposit(b) ? `<p class="rounded-xl bg-rose-50 border border-[#9C1E15]/30 text-[color:var(--danger)] text-sm p-3">The ${CashierApp.formatCurrency(b.depositAmount || 0)} deposit is non-refundable. The customer can reschedule to use it.</p>` : ''}
+      ${hasKeptDeposit(b) ? `<p class="rounded-xl bg-rose-50 border border-[#9C1E15]/30 text-[color:var(--danger)] text-sm p-3">The ${CashierApp.formatCurrency(b.depositAmount || 0)} deposit is ${b.paymentStatus === 'Refund Due' ? 'due for a refund' : 'kept'}. The customer can reschedule to use it instead.</p>` : ''}
     </div>`;
   const actions = detailsActionsFor(b);
   const actionsEl = document.getElementById('detailsActions');
@@ -366,7 +366,7 @@ function openRescheduleModal(ref) {
   document.getElementById('rescheduleCurrent').textContent = b.date + ' · ' + b.time + ' – ' + (b.endTime || '') + (b.staffName ? ' with ' + titleCase(b.staffName) : '');
   const verified = ['Down Payment Verified', 'Fully Paid'].includes(b.paymentStatus);
   document.getElementById('rescheduleStatusNote').textContent = hasKeptDeposit(b)
-    ? `Reinstates this cancelled booking its ${CashierApp.formatCurrency(b.depositAmount)} non-refundable deposit is applied to the new time (${b.depositVerified ? 'status becomes Confirmed' : 'status becomes Pending until the deposit is verified'}).`
+    ? `Reinstates this cancelled booking its ${CashierApp.formatCurrency(b.depositAmount)} deposit is applied to the new time (${b.depositVerified ? 'status becomes Confirmed' : 'status becomes Pending until the deposit is verified'}).`
     : b.status === 'Reschedule Requested'
       ? `Status changes to ${verified ? 'Confirmed (payment already verified)' : 'Pending (payment still needs verifying)'}.`
       : `Status stays ${b.status}.`;

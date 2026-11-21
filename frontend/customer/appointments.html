@@ -321,7 +321,7 @@
                   <button type="button" class="cp-btn cp-btn-secondary" @click="viewTracking(appt)" :aria-label="'View tracking for ' + appt.id">View Tracking</button>
                   <p x-show="appt.status === 'Cancelled' && appt.paymentExpired" class="text-xs text-[color:var(--muted)]">Payment wasn't completed within the 30-minute payment window.</p>
                   <p x-show="hasKeptDeposit(appt)" class="text-xs font-semibold rounded-lg p-2 bg-[color:var(--accent-soft)] text-[color:var(--accent-ink)] border border-[color:var(--accent)]"
-                     x-text="'Your ' + formatPeso(appt.depositAmount) + ' deposit is non-refundable, but you can still use it. Tap Reschedule to pick a new time.'"></p>
+                     x-text="appt.paymentStatus === 'Refund Due' ? 'Your ' + formatPeso(appt.depositAmount) + ' deposit will be refunded. Want to rebook instead? Tap Reschedule to keep using it.' : 'Your ' + formatPeso(appt.depositAmount) + ' deposit was kept, but you can still use it. Tap Reschedule to pick a new time.'"></p>
 
                   <details class="rounded-lg border border-[color:var(--border)] text-xs text-[color:var(--text-body-color)]">
                     <summary class="cursor-pointer select-none px-3 py-2 font-semibold text-[color:var(--text-body-color)]">Payment details</summary>
@@ -588,9 +588,9 @@
         <svg class="w-6 h-6 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
       </div>
       <h3 class="text-base font-serif font-bold text-white">Confirm Cancellation</h3>
-      <p class="text-xs text-slate-400">Are you sure you want to cancel this appointment? This action cannot be undone.</p>
+      <p class="text-xs text-slate-400">Are you sure you want to cancel this appointment?</p>
       <p x-show="cancelDepositWarning()" x-text="cancelDepositWarning()" class="text-xs font-semibold rounded-lg p-2.5 bg-[color:var(--danger-soft)] text-[color:var(--danger)] border border-[color:var(--danger-soft)]"></p>
-      <p class="prose-justify text-xs text-slate-500">Policy: reservation deposits are non-refundable. Need a different time? Reschedule instead, your deposit carries over. If the salon has to cancel your booking, we refund your deposit or reschedule it for you.</p>
+      <p class="text-xs text-slate-500">If the salon has to cancel your booking, we'll refund your deposit or reschedule it for you.</p>
 
       <div class="pt-4 flex flex-col gap-2">
         <button type="button" x-show="cancelAppointmentForReschedule() && canReschedule(cancelAppointmentForReschedule())" @click="rescheduleInsteadOfCancel()" class="w-full px-6 py-2 bg-luxury-700 hover:bg-luxury-600 text-white font-bold rounded-lg transition text-xs active:scale-95">Reschedule Instead</button>

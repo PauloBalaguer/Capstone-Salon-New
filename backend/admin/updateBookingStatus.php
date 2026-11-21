@@ -154,8 +154,8 @@ try {
         exit();
     }
 
-    // The salon cancelling (e.g. the stylist is absent) is the one exception to
-    // the non-refundable deposit: the admin must choose to refund it or to
+    // The salon cancelling (e.g. the stylist is absent): the admin must choose
+    // to refund the deposit or to
     // reschedule the booking (deposit carried over), and give a reason.
     $salonAction = trim((string) ($_POST['salonAction'] ?? ''));
     $cancelReason = trim(preg_replace('/\s+/', ' ', (string) ($_POST['reason'] ?? '')));

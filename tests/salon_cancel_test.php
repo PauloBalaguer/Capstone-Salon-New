@@ -1,7 +1,7 @@
 <?php
 /**
- * Salon cancellation (panel item 1). Deposits stay non-refundable when the
- * customer cancels, but when the admin cancels they must choose: refund
+ * Salon cancellation (panel item 1). A customer cancellation refunds the
+ * deposit; when the admin cancels they must choose: refund
  * (deposit -> Refund Due, then refunded with amount, reason, admin and date
  * on the payment record) or reschedule (booking stays open, deposit kept).
  * The customer gets an email and an SMS either way.
@@ -61,7 +61,7 @@ check('reschedule: booking stays open as Reschedule Requested (customer can move
     ($r['success'] ?? false) && $after['status'] === 'Reschedule Requested' && $after['payment_status'] === 'Down Payment Verified');
 check('reschedule: customer texted', (int) $pdo->query("SELECT COUNT(*) FROM sms_outbox WHERE type = 'RESCHEDULE'")->fetchColumn() >= 1);
 
-// Cashier: same choice, plus "the customer asked" (deposit kept).
+// Cashier: same choice, plus "the customer asked" (deposit refunded).
 $cashier = fn(int $id, array $extra) => run_endpoint(['script' => 'backend/cashier/updateStatus.php', 'session' => $p['cashier'],
     'post' => ['id' => $ref($id), 'status' => 'Cancelled'] + $extra]);
 $pdo->exec("UPDATE appointments SET branch_id = 1 WHERE id IN ({$c}, {$d})");
@@ -69,11 +69,11 @@ check('cashier cancel without a choice is refused', !($cashier($c, ['reason' => 
 $r = $cashier($c, ['cancelAction' => 'refund', 'reason' => 'Your stylist is absent today']);
 check('cashier refund: Cancelled with the deposit Refund Due', ($r['success'] ?? false) && $row($c)['status'] === 'Cancelled' && $row($c)['payment_status'] === 'Refund Due');
 $r = $cashier($d, ['cancelAction' => 'customer', 'reason' => 'Customer is travelling']);
-check('cashier "customer asked": Cancelled, deposit forfeited', ($r['success'] ?? false) && $row($d)['status'] === 'Cancelled' && $row($d)['payment_status'] === 'Forfeited'
+check('cashier "customer asked": Cancelled, deposit Refund Due', ($r['success'] ?? false) && $row($d)['status'] === 'Cancelled' && $row($d)['payment_status'] === 'Refund Due'
     && $row($d)['cancel_reason'] === 'Customer is travelling');
 
-// The customer cancelling (or a no-show) still keeps the deposit.
+// The customer cancelling gets a refund; a no-show still keeps the deposit.
 $held = ['payment_status' => 'Down Payment Verified', 'deposit_method' => 'Cash', 'deposit_paid' => 1];
-check('customer cancel: deposit still forfeited', CancellationPolicy::outcome($pdo, $held, CancellationPolicy::BY_CUSTOMER) === 'Forfeited');
+check('customer cancel: deposit refunded', CancellationPolicy::outcome($pdo, $held, CancellationPolicy::BY_CUSTOMER) === 'Refund Due');
 check('no-show: deposit still forfeited', CancellationPolicy::outcome($pdo, $held, CancellationPolicy::NO_SHOW) === 'Forfeited');
 finish();

@@ -129,8 +129,9 @@ function customerAppointmentsMixin() {
       const p = this.cancelPreview;
       if (!p || !p.depositOutcome) return '';
       const amount = '₱' + Number(p.depositAmount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 });
-      return 'Deposits are non-refundable your ' + amount + ' deposit will NOT be refunded if you cancel. '
-        + 'Reschedule instead to keep using it (you can also reschedule a cancelled booking later).';
+      return p.depositOutcome === 'Refund Due'
+        ? 'Your ' + amount + ' deposit will be refunded in full if you cancel. Prefer a different time? Reschedule instead and it carries over.'
+        : 'Your ' + amount + ' deposit will be kept if you cancel. Reschedule instead and it carries over to your new time.';
     },
     // "Reschedule Instead" from the cancel dialog: swap straight into the
     // reschedule picker for the same booking.
@@ -200,7 +201,7 @@ function customerAppointmentsMixin() {
     canReschedule(appt) {
       return ['Pending', 'Confirmed', 'Reschedule Requested'].includes(appt.status) || this.hasKeptDeposit(appt);
     },
-    // Cancelled, but the non-refundable deposit was kept -- rescheduling
+    // Cancelled, but the salon still holds the deposit -- rescheduling
     // reinstates the booking with it (backend/shared/config/booking/Reschedule.php).
     hasKeptDeposit(appt) {
       return appt.status === 'Cancelled' && ['Forfeited', 'Refund Due'].includes(appt.paymentStatus) && Number(appt.depositAmount) > 0;

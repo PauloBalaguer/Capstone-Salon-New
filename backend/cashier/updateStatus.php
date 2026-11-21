@@ -65,7 +65,7 @@ if ($referenceCode === '' || (!$paymentAttentionOnly && !$paymentVerifyOnly &&!i
 
 // Cancelling needs a choice and a reason (CancellationPolicy::closeByStaff): the salon
 // cancels and refunds, the salon cancels and the customer reschedules, or the customer
-// asked to cancel (deposit kept -- the non-refundable rule).
+// asked to cancel (deposit refunded, like an online cancellation).
 $cancelAction = trim((string) ($_POST['cancelAction'] ?? ''));
 $cancelReason = trim(preg_replace('/\s+/', ' ', (string) ($_POST['reason'] ?? '')));
 if ($status === 'Cancelled') {

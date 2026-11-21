@@ -5,8 +5,8 @@
  *
  * Marks one of the logged-in customer's own appointments as Cancelled and
  * applies the deposit policy (backend/shared/config/booking/CancellationPolicy.php): a held
- * deposit is non-refundable and is kept, but the cancelled booking can still
- * be rescheduled later to use it (backend/shared/config/booking/Reschedule.php).
+ * deposit becomes Refund Due and an admin returns it. Until then the cancelled
+ * booking can still be rescheduled to use it instead (backend/shared/config/booking/Reschedule.php).
  * Ownership is enforced by joining through the session's customer_id
  * a customer can never cancel someone else's appointment by guessing an id.
  *
@@ -90,8 +90,11 @@ try {
     }
 
     $pdo->prepare('UPDATE appointments SET status = "Cancelled" WHERE id = ?')->execute([$appointment['id']]);
-    CustomerNotifier::notify($pdo, (int) $appointment['customer_id'], 'CANCELLED', "You cancelled your appointment {$referenceCode}.");
     $depositNote = CancellationPolicy::apply($pdo, $appointment, CancellationPolicy::BY_CUSTOMER);
+    CustomerNotifier::notify($pdo, (int) $appointment['customer_id'], 'CANCELLED', "You cancelled your appointment {$referenceCode}."
+        . ($depositNote !== '' ? "
+
+{$depositNote}" : ''));
     if ($appointment['employee_id']) {
         StaffNotifier::notify($pdo, (int) $appointment['employee_id'], 'APPOINTMENT_CANCELLED', "Appointment {$referenceCode} was cancelled by the customer.");
     }
@@ -100,7 +103,7 @@ try {
     // that now need refunding.
     $when = date('M j, Y g:i A', strtotime($appointment['appointment_datetime']));
     $depositLine = match ($outcome) {
-        'Refund Due' => ' Deposit of ₱' . number_format((float) $appointment['deposit_amount'], 2) . ' is Refund Due process it in Admin > Appointments.',
+        'Refund Due' => ' Deposit of ₱' . number_format((float) $appointment['deposit_amount'], 2) . ' is Refund Due; process it in Admin > Appointments.',
         'Forfeited' => ' Deposit of ₱' . number_format((float) $appointment['deposit_amount'], 2) . ' kept (non-refundable) the customer can reschedule to use it.',
         default => '',
     };

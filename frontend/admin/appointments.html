@@ -352,12 +352,12 @@
 </div>
 
 <!-- Home service quote -->
-<!-- Salon cancellation: the admin must choose refund or reschedule (non-refundable deposit exception). -->
+<!-- Salon cancellation: the admin must choose refund or reschedule (deposit refunded or carried over). -->
 <div class="lm-modal" x-show="salonCancelBooking" x-cloak @keydown.escape.window="salonCancelBooking = null" role="dialog" aria-modal="true" aria-labelledby="salonCancelTitle">
   <div class="lm-modal-box" @click.outside="salonCancelBooking = null">
     <div class="lm-modal-head"><div><h2 id="salonCancelTitle">Cancel booking (salon)</h2><p x-text="salonCancelBooking ? salonCancelBooking.id + ' · ' + (salonCancelBooking.clientName || '') : ''"></p></div><button type="button" class="ui-close-icon lm-close" @click="salonCancelBooking = null" aria-label="Close">&times;</button></div>
     <form class="lm-modal-body lm-form" @submit.prevent="submitSalonCancel()">
-      <p class="lm-hint">Deposits are non-refundable when the <b>customer</b> cancels. When the <b>salon</b> cancels (for example, the stylist is absent), choose what happens to the booking:</p>
+      <p class="lm-hint">When the <b>customer</b> cancels, the deposit is refunded. When the <b>salon</b> cancels (for example, the stylist is absent), choose what happens to the booking:</p>
       <div class="lm-form" role="radiogroup" aria-labelledby="salonCancelChoice">
         <h3 id="salonCancelChoice" class="lm-bd-heading">What happens to the booking</h3>
         <label class="lm-svc-opt" :class="{ 'is-on': salonCancelAction === 'refund' }">

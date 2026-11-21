@@ -10,7 +10,7 @@
  * 2. No-show: the deposit is kept (Forfeited) and logged; never automatic.
  * 3. Late arrival within / beyond the SALON_LATE_GRACE_MINUTES grace period:
  *    the arrival review says so, and changes nothing by itself.
- * 4. Cancellation with a deposit: the non-refundable policy is applied once,
+ * 4. Cancellation with a deposit: the refund policy is applied once,
  *    only to money the salon actually holds.
  *
  * PayMongo is the mock API in tests/paymongo_methods_test.php (started here
@@ -184,25 +184,26 @@ $cancel = fn(array $a, bool $preview = false) => run_endpoint(['script' => 'back
     'post' => ['appointment_id' => $a['reference_code']] + ($preview ? ['preview' => '1'] : [])]);
 $held = $booking('NOW() + INTERVAL 5 DAY');
 $r = $cancel($held, true);
-check('cancel preview warns the verified deposit will be kept, and changes nothing', ($r['depositOutcome'] ?? '') === 'Forfeited' && $unchanged($held));
+check('cancel preview says the verified deposit will be refunded, and changes nothing', ($r['depositOutcome'] ?? '') === 'Refund Due' && $unchanged($held));
 $r = $cancel($held);
 $c = row($pdo, 'appointments', (int) $held['id']);
-check('customer cancels -> Cancelled, deposit Forfeited, told it is non-refundable but can be rescheduled',
-    ($r['success'] ?? false) === true && $c['status'] === 'Cancelled' && $c['payment_status'] === 'Forfeited'
-    && str_contains($r['message'], 'non-refundable') && str_contains($r['message'], 'reschedule'));
+check('customer cancels -> Cancelled, deposit Refund Due, told it will be refunded',
+    ($r['success'] ?? false) === true && $c['status'] === 'Cancelled' && $c['payment_status'] === 'Refund Due'
+    && str_contains($r['message'], 'refunded in full'));
 $cancel($held);
-check('cancelling twice -> policy applied once, no refund recorded', log_count($pdo, 'deposit_forfeited', $held['reference_code']) === 1
+check('cancelling twice -> policy applied once, nothing forfeited', log_count($pdo, 'refund_due', $held['reference_code']) === 1
+    && log_count($pdo, 'deposit_forfeited', $held['reference_code']) === 0
     && log_count($pdo, 'refunded', $held['reference_code']) === 0);
-check('the kept deposit still counts as collected revenue', (bool) array_filter(RevenueReport::rows($pdo, []),
+check('the deposit still counts as collected revenue until it is refunded', (bool) array_filter(RevenueReport::rows($pdo, []),
     fn($row) => $row['reference'] === $held['reference_code'] && $row['kind'] === 'Reservation payment' && abs($row['amount'] - 250) < 0.01));
 $unverified = $booking('NOW() + INTERVAL 5 DAY', ['deposit_recorded_by' => null, 'payment_status' => 'Awaiting Verification']);
 $cancel($unverified);
 $u = row($pdo, 'appointments', (int) $unverified['id']);
 check('cancel with an unverified cash deposit (never collected) -> payment status left alone, nothing forfeited',
-    $u['status'] === 'Cancelled' && $u['payment_status'] === 'Awaiting Verification' && log_count($pdo, 'deposit_forfeited', $unverified['reference_code']) === 0);
+    $u['status'] === 'Cancelled' && $u['payment_status'] === 'Awaiting Verification' && log_count($pdo, 'refund_due', $unverified['reference_code']) === 0);
 $online = $booking('NOW() + INTERVAL 5 DAY', ['deposit_recorded_by' => null, 'payment_status' => 'Awaiting Verification', 'deposit_method' => 'PayMongo-GCash']);
 $cancel($online);
-check('cancel after a PayMongo deposit (money held, not yet verified) -> Forfeited', row($pdo, 'appointments', (int) $online['id'])['payment_status'] === 'Forfeited');
+check('cancel after a PayMongo deposit (money held, not yet verified) -> Refund Due', row($pdo, 'appointments', (int) $online['id'])['payment_status'] === 'Refund Due');
 
 // ---- 5. A payment waiting on a booking past Pending ---------------------------
 // The cashier verifies it and the booking keeps its status.

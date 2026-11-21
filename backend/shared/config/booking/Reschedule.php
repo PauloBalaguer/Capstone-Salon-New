@@ -58,7 +58,7 @@ final class Reschedule
         return $appointment;
     }
 
-    /** Payment statuses of a cancelled booking whose deposit the salon still holds (deposits are non-refundable). */
+    /** Payment statuses of a cancelled booking whose deposit the salon still holds (kept, or not yet refunded). */
     public const KEPT_DEPOSIT_STATUSES = ['Forfeited', 'Refund Due'];
 
     /**

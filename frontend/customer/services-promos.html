@@ -566,7 +566,7 @@
 
                           <p id="schedule-continue-hint" x-show="bookingStep === 'schedule' && scheduleContinueHint()" class="text-xs text-slate-500" role="status" x-text="scheduleContinueHint()"></p>
                     <div class="pt-2 flex flex-wrap gap-3 justify-between border-t border-slate-800">
-                      <button type="button" @click="bookingStep === 'schedule' ? cancelBookingForm() : goToPreviousBookingStep()" :disabled="isSubmittingBooking" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 transition disabled:opacity-50 liquid-back" x-text="bookingStep === 'schedule' ? 'Back to services' : 'Back'"></button>
+                      <button type="button" @click="bookingStep === 'schedule' ? cancelBookingForm() : goToPreviousBookingStep()" :disabled="isSubmittingBooking" class="liquid-back" x-text="bookingStep === 'schedule' ? 'Back to services' : 'Back'"></button>
 
                       <button type="button" x-show="bookingStep === 'schedule'" @click="proceedFromSchedule()" :disabled="!canContinueSchedule()" :aria-busy="slotsLoading || staffAvailabilityLoading" aria-describedby="schedule-continue-hint" class="disabled:opacity-50 disabled:cursor-not-allowed px-5 py-2 bg-gradient-to-r from-luxury-600 to-luxury-800 text-white font-bold rounded-lg transition active:scale-95">Continue</button>
                       <button type="button" x-show="bookingStep === 'review'" id="continue-to-payment" @click="proceedFromReview()" :disabled="!bookingForm.customerName || !bookingForm.customerPhone" class="px-5 py-2 bg-gradient-to-r from-luxury-600 to-luxury-800 text-white font-bold rounded-lg transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">Continue to Payment</button>

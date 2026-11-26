@@ -72,8 +72,8 @@ html body .liquid-back:active:not(:disabled)::before { inset: 0; clip-path: inse
 html body .liquid-back:disabled { opacity: .5; cursor: not-allowed; }
 html body .liquid-back[hidden], html body .liquid-back.hidden { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  html body .liquid-back, html body .liquid-back::before, html body .liquid-back::after { transition: none; }
-  html body .liquid-back:is(:hover, :active), html body .liquid-back:hover::after { transform: none; }
+  html body .liquid-back, html body .liquid-back::before, html body .liquid-back::after { transition: none !important; }
+  html body .liquid-back:is(:hover, :active), html body .liquid-back:hover::after { transform: none !important; }
 }
 @media (forced-colors: active) {
   html body :is(a, button).liquid-back { border-color: ButtonText !important; color: ButtonText !important; background: ButtonFace !important; }

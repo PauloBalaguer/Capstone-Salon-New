@@ -26,6 +26,8 @@ const root = path.resolve(__dirname, '..');
       await page.setViewportSize({width, height: 1000});
       for (const file of files) {
         await page.goto('http://salon.test/' + file);
+        // Materialize Alpine template controls without running account/application scripts.
+        await page.evaluate(() => { for (const template of document.querySelectorAll('template')) { if (template.content.querySelector('.liquid-back')) document.body.append(template.content.cloneNode(true)); } });
         const buttons = page.locator('.liquid-back');
         assert(await buttons.count(), file);
         for (const button of await buttons.all()) {
@@ -51,6 +53,7 @@ const root = path.resolve(__dirname, '..');
     assert((await button.boundingBox()).width < before.width);
     await page.mouse.move(0,0); await page.mouse.up(); await page.waitForTimeout(450);
     assert.equal(await button.evaluate(el=>getComputedStyle(el).color), 'rgb(255, 255, 255)');
+    await page.keyboard.press('Tab');
     await button.focus();
     assert(await button.evaluate(el=>el.matches(':focus-visible')));
     await page.emulateMedia({reducedMotion:'reduce'});

@@ -1,0 +1,81 @@
+/* Shared back navigation. Pseudo-elements survive dynamic textContent/x-text labels. */
+html body :is(a, button).liquid-back {
+  --liquid-ink: #073e32;
+  --liquid-gold: #e2c58e;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 46px !important;
+  max-width: 100%;
+  padding: 10px 18px 10px 52px !important;
+  border: 1px solid rgb(226 197 142 / .38) !important;
+  border-radius: 999px !important;
+  background: rgb(7 62 50 / .94) !important;
+  color: #fff !important;
+  font-family: inherit;
+  font-size: .875rem !important;
+  font-weight: 600 !important;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-transform: none;
+  text-decoration: none !important;
+  text-align: center;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 400ms cubic-bezier(.22, 1, .36, 1), transform 400ms cubic-bezier(.22, 1, .36, 1), box-shadow 400ms, border-color 400ms;
+}
+html body .liquid-back::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5px;
+  border-radius: inherit;
+  background: var(--liquid-gold);
+  clip-path: inset(0 calc(100% - 34px) 0 0 round 999px);
+  opacity: .18;
+  transition: clip-path 400ms cubic-bezier(.22, 1, .36, 1), inset 400ms cubic-bezier(.22, 1, .36, 1), opacity 400ms;
+}
+html body .liquid-back::after {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: calc(50% - 6px);
+  width: 13px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(45% 0, 56% 12%, 27% 42%, 100% 42%, 100% 58%, 27% 58%, 56% 88%, 45% 100%, 0 50%);
+  transition: transform 400ms cubic-bezier(.22, 1, .36, 1);
+}
+html body .liquid-back:focus-visible {
+  outline: 3px solid var(--liquid-gold);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--liquid-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  html body .liquid-back:hover:not(:disabled) {
+    color: var(--liquid-ink) !important;
+    border-color: var(--liquid-gold) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgb(7 62 50 / .18);
+  }
+  html body .liquid-back:hover:not(:disabled)::before { inset: 0; clip-path: inset(0 0 0 0 round 999px); opacity: 1; }
+  html body .liquid-back:hover:not(:disabled)::after { transform: translateX(-4px); }
+}
+html body .liquid-back:active:not(:disabled) { transform: scale(.97); color: var(--liquid-ink) !important; }
+html body .liquid-back:active:not(:disabled)::before { inset: 0; clip-path: inset(0 0 0 0 round 999px); opacity: 1; }
+html body .liquid-back:disabled { opacity: .5; cursor: not-allowed; }
+html body .liquid-back[hidden], html body .liquid-back.hidden { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  html body .liquid-back, html body .liquid-back::before, html body .liquid-back::after { transition: none; }
+  html body .liquid-back:is(:hover, :active), html body .liquid-back:hover::after { transform: none; }
+}
+@media (forced-colors: active) {
+  html body :is(a, button).liquid-back { border-color: ButtonText !important; color: ButtonText !important; background: ButtonFace !important; }
+  html body .liquid-back::after { background: ButtonText; }
+}

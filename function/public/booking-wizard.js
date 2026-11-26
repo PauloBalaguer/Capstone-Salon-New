@@ -67,6 +67,7 @@
     STEPS.forEach(s => stepEl(s)?.toggleAttribute('data-current', s === current));
     $('bkBack').hidden = current === 'details';
     $('bkMobileSubmit').textContent = returnToReview ? 'Back to review' : NEXT_LABEL[current];
+    $('bkMobileSubmit').classList.toggle('liquid-back', returnToReview);
   }
 
   function goto(step, focusTitle = true) {
